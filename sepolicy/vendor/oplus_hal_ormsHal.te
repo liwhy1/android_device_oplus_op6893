@@ -11,7 +11,6 @@ allow oplus_hal_ormsHal oplus_hal_ormsHal_exec:file rx_file_perms;
 allow oplus_hal_ormsHal hwservicemanager_prop:file { read getattr open };
 allow oplus_hal_ormsHal hal_fingerprint_default:dir search;
 allow oplus_hal_ormsHal hal_audio_default:dir search;
-allow oplus_hal_ormsHal hal_audio_default:dir search;
 allow oplus_hal_ormsHal vendor_proc_oplus_version:file r_file_perms;
 allow oplus_hal_ormsHal proc_version:file r_file_perms;
 allow oplus_hal_ormsHal hal_audio_default:file rw_file_perms;
