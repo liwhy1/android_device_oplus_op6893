@@ -1,0 +1,17 @@
+cc_binary {
+    name: "android.hardware.vibrator-service.op6893",
+    vendor: true,
+    relative_install_path: "hw",
+    init_rc: ["android.hardware.vibrator-service.op6893.rc"],
+    vintf_fragments: ["android.hardware.vibrator-service.op6893.xml"],
+    srcs: [
+        "Vibrator.cpp",
+        "VibratorUtils.cpp",
+        "main.cpp",
+    ],
+    shared_libs: [
+        "android.hardware.vibrator-V2-ndk",
+        "libbase",
+        "libbinder_ndk",
+    ],
+}
