@@ -315,6 +315,7 @@ PRODUCT_PACKAGES += \
     init.oplus.rc \
     init.mt6893.rc \
     init.mt6893.usb.rc \
+    init.op6893.usb.rc \
     init.mt6893.power.rc \
     init.project.rc \
     init.sensor_2_0.rc \
@@ -324,8 +325,12 @@ PRODUCT_PACKAGES += \
     ueventd.oplus.rc \
     ueventd.mtk.rc
 
-# Gadget
-$(call soong_config_set_bool,mediatek_gadget,use_custom_usb_gadget_rc,true)
+# USB
+$(call soong_config_set_bool,android_hardware_mediatek_usb,audio_accessory_supported,true)
+
+PRODUCT_PACKAGES += \
+    android.hardware.usb-service.mediatek \
+    android.hardware.usb.gadget-service.mediatek
 
 # Soundtrigger
 PRODUCT_PACKAGES += \

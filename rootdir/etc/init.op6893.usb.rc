@@ -1,0 +1,84 @@
+on early-init
+    # MTU3 controller instance
+    setprop vendor.usb.controller "usb0"
+    # Oplus VID, used for the gadget until the HAL installs its own VID/PID.
+    setprop vendor.usb.vid "0x22d9"
+
+on boot
+    # for UAC MAX dpidle time
+    write /sys/module/xhci_hcd/parameters/dpidle_fs_max 0
+    write /sys/module/xhci_hcd/parameters/dpidle_hs_max 0
+
+# manually start adbd
+on property:sys.usb.config=adb && property:sys.usb.configfs=2
+    start adbd
+on property:sys.usb.config=mtp,adb && property:sys.usb.configfs=2
+    start adbd
+on property:sys.usb.config=ptp,adb && property:sys.usb.configfs=2
+    start adbd
+on property:sys.usb.config=rndis,adb && property:sys.usb.configfs=2
+    start adbd
+on property:sys.usb.config=ncm,adb && property:sys.usb.configfs=2
+    start adbd
+on property:sys.usb.config=midi,adb && property:sys.usb.configfs=2
+    start adbd
+on property:sys.usb.config=uvc,adb && property:sys.usb.configfs=2
+    start adbd
+on property:sys.usb.config=accessory,adb && property:sys.usb.configfs=2
+    start adbd
+on property:sys.usb.config=audio_source,adb && property:sys.usb.configfs=2
+    start adbd
+
+on property:vendor.usb.charging=yes
+    write /sys/class/udc/${vendor.usb.controller}/device/mode 0
+on property:vendor.usb.charging=no
+    write /sys/class/udc/${vendor.usb.controller}/device/mode 1
+
+on property:vendor.usb.bicr=yes
+    write /sys/class/android_usb/android0/f_mass_storage/bicr 1
+    write /sys/class/android_usb/android0/f_mass_storage/lun/file "/dev/block/loop0"
+on property:vendor.usb.bicr=no
+    write /sys/class/android_usb/android0/f_mass_storage/bicr 0
+    write /sys/class/android_usb/android0/f_mass_storage/lun/file "off"
+
+on property:vendor.em.usb.set=term_sel
+    write /proc/mtk_usb/usb-phy0/u2_phy/term_sel ${vendor.em.usb.value}
+on property:vendor.em.usb.set=vrt_sel
+    write /proc/mtk_usb/usb-phy0/u2_phy/vrt_sel ${vendor.em.usb.value}
+on property:vendor.em.usb.set=phy_rev6
+    write /proc/mtk_usb/usb-phy0/u2_phy/phy_rev6 ${vendor.em.usb.value}
+on property:vendor.em.usb.set=discth
+    write /proc/mtk_usb/usb-phy0/u2_phy/discth ${vendor.em.usb.value}
+
+on property:vendor.usb.printk=*
+    write /proc/sys/kernel/printk ${vendor.usb.printk}
+
+on property:persist.vendor.usb.printk=*
+    setprop vendor.usb.printk ${persist.vendor.usb.printk}
+
+on property:vendor.usb.speed.mode=u3
+    write /sys/class/udc/${vendor.usb.controller}/device/max_speed super-speed
+    write /sys/class/udc/${vendor.usb.controller}/device/mode 0
+    write /sys/class/udc/${vendor.usb.controller}/device/mode 1
+
+on property:vendor.usb.speed.mode=u2
+    write /sys/class/udc/${vendor.usb.controller}/device/max_speed high-speed
+    write /sys/class/udc/${vendor.usb.controller}/device/mode 0
+    write /sys/class/udc/${vendor.usb.controller}/device/mode 1
+
+on property:vendor.usb.sib_enable=1
+    write /proc/mtk_usb/usb-phy0/u3_phy/sib 1
+
+on property:vendor.usb.sib_enable=0
+    write /proc/mtk_usb/usb-phy0/u3_phy/sib 0
+
+on property:vendor.usb.testmode=0
+    write /proc/mtk_usb/testmode "0"
+on property:vendor.usb.testmode=1
+    write /proc/mtk_usb/testmode "test SE0 NAK"
+on property:vendor.usb.testmode=2
+    write /proc/mtk_usb/testmode "test J"
+on property:vendor.usb.testmode=3
+    write /proc/mtk_usb/testmode "test K"
+on property:vendor.usb.testmode=4
+    write /proc/mtk_usb/testmode "test packet"
