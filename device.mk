@@ -90,7 +90,7 @@ PRODUCT_USE_SCUDO := true
 
 # Audio
 PRODUCT_PACKAGES += \
-    android.hardware.audio.service \
+    android.hardware.audio.service.mediatek \
     android.hardware.audio@7.0-util.op6893 \
     android.hardware.audio.effect@7.0-impl \
     android.hardware.audio.effect@6.0-impl \
@@ -104,6 +104,8 @@ PRODUCT_PACKAGES += \
     libdynproc \
     libhapticgenerator \
     libaudiospdif
+
+$(call soong_config_set_bool,android_hardware_audio_mediatek,run_32bit,true)
 
 # Audio
 PRODUCT_COPY_FILES += \
