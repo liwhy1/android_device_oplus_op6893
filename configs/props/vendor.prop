@@ -82,7 +82,6 @@ ro.opengles.version=196610
 debug.hwui.use_hint_manager=true
 debug.hwui.target_cpu_time_percent=20
 debug.renderengine.backend=skiaglthreaded
-ro.hardware.hwcomposer=mtk_common
 ro.vendor.composer_version=2.3
 debug.mediatek.disp_decompress=1
 ro.vendor.pq.mtk_dc_support=1
@@ -268,7 +267,6 @@ persist.vendor.md_c2k_cap_dep_check=0
 ro.vendor.mtk_f2fs_enable=1
 ro.vendor.mtk_emmc_support=1
 ro.vendor.mtk_ufs_support=1
-ro.crypto.volume.filenames_mode=aes-256-cts
 
 # Sensors
 ro.vendor.mtk.sensor.support=yes
