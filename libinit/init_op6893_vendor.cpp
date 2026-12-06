@@ -6,11 +6,11 @@
 
 #include <unistd.h>
 #include <fcntl.h>
+#include <stdio.h>
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <android-base/properties.h>
 #include <string>
-#include <iostream>
 
 int main() {
     std::string device = android::base::GetProperty("ro.vendor.device", "");
