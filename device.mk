@@ -395,10 +395,10 @@ PRODUCT_PACKAGES += \
 
 # WiFi
 PRODUCT_PACKAGES += \
+    android.hardware.wifi-service \
     wpa_supplicant \
     hostapd \
     hostapd_cli \
-    libwifi-hal-wrapper \
     wlan_assistant
 
 PRODUCT_PACKAGES += \
