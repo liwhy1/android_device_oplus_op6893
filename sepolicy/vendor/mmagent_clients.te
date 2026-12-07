@@ -1,0 +1,2 @@
+hal_client_domain(mtk_hal_c2, hal_mtk_mmagent)
+hal_client_domain(surfaceflinger, hal_mtk_mmagent)
