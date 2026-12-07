@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<displayConfiguration>
+    <!-- Only used for the dumpsys/logs (DisplayDeviceConfig#getName), no
+         matching logic depends on it. -->
+    <name>op6893-builtin</name>
+
+    <hdrBrightnessConfig>
+        <!-- Ambient lux -> maximum HDR brightness -->
+        <brightnessMap>
+            <!-- < 5 lux: dark room, no lights on -->
+            <point>
+                <first>5</first>
+                <second>0.30</second>
+            </point>
+            <!-- 5-50 lux: dim room, night lamp -->
+            <point>
+                <first>50</first>
+                <second>0.40</second>
+            </point>
+            <!-- 50-200 lux: normal indoor lighting -->
+            <point>
+                <first>200</first>
+                <second>0.50</second>
+            </point>
+            <!-- 200-500 lux: bright indoor / office -->
+            <point>
+                <first>500</first>
+                <second>0.60</second>
+            </point>
+            <!-- 500-2000 lux: overcast outside / shade -->
+            <point>
+                <first>2000</first>
+                <second>0.80</second>
+            </point>
+            <!-- 2000-6000 lux: indirect daylight. Above this the cap is the
+                 normal maximum brightness. -->
+            <point>
+                <first>6000</first>
+                <second>0.90</second>
+            </point>
+        </brightnessMap>
+        <brightnessIncreaseDebounceMillis>1000</brightnessIncreaseDebounceMillis>
+        <screenBrightnessRampIncrease>0.04</screenBrightnessRampIncrease>
+        <brightnessDecreaseDebounceMillis>13000</brightnessDecreaseDebounceMillis>
+        <screenBrightnessRampDecrease>0.03</screenBrightnessRampDecrease>
+        <!-- Boost only once the HDR layer fills a meaningful part of the panel,
+             so HDR thumbnails/previews do not flicker the backlight. -->
+        <minimumHdrPercentOfScreenForNbm>0.2</minimumHdrPercentOfScreenForNbm>
+        <minimumHdrPercentOfScreenForHbm>0.5</minimumHdrPercentOfScreenForHbm>
+        <allowInLowPowerMode>false</allowInLowPowerMode>
+        <!-- SDR luminance (nits) -> HDR/SDR luminance ratio. -->
+        <sdrHdrRatioMap>
+            <point>
+                <first>2</first>
+                <second>3.0</second>
+            </point>
+            <point>
+                <first>10</first>
+                <second>2.5</second>
+            </point>
+            <point>
+                <first>50</first>
+                <second>2.0</second>
+            </point>
+            <point>
+                <first>200</first>
+                <second>1.6</second>
+            </point>
+            <point>
+                <first>500</first>
+                <second>1.2</second>
+            </point>
+            <point>
+                <first>1000</first>
+                <second>1.0</second>
+            </point>
+        </sdrHdrRatioMap>
+    </hdrBrightnessConfig>
+</displayConfiguration>
