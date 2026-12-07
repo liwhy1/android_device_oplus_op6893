@@ -270,6 +270,11 @@ ro.vendor.mtk_ufs_support=1
 
 # Sensors
 ro.vendor.mtk.sensor.support=yes
+ro.hardware.sensors=als_shim
+persist.vendor.als_shim.clamp=1
+persist.vendor.als_shim.rear_als=1
+persist.vendor.als_shim.clamp_gain=1.0
+persist.vendor.als_shim.clamp_offset=0.0
 
 # Surface Flinger
 ro.surface_flinger.protected_contents=true

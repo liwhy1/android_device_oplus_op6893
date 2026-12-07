@@ -1,0 +1,26 @@
+//
+// SPDX-FileCopyrightText: 2026 The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+cc_library_shared {
+    name: "sensors.als_shim",
+    relative_install_path: "hw",
+    vendor: true,
+    srcs: [
+        "AlsShim.cpp",
+    ],
+    header_libs: [
+        "libhardware_headers",
+    ],
+    shared_libs: [
+        "libbase",
+        "libdl",
+        "liblog",
+    ],
+    // LOG_TAG is defined in AlsShim.cpp.
+    cflags: [
+        "-Wall",
+        "-Werror",
+    ],
+}

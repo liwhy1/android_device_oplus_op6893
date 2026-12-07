@@ -1,4 +1,5 @@
 vendor_internal_prop(vendor_fingerprint_prop)
+vendor_internal_prop(vendor_als_shim_prop)
 vendor_internal_prop(vendor_audio_tuning_prop)
 vendor_internal_prop(vendor_audio_prop)
 vendor_public_prop(vendor_device_prop)
