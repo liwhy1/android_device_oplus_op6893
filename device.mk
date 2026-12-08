@@ -158,7 +158,8 @@ PRODUCT_PACKAGES += \
 $(call soong_config_set_bool,surfaceflinger,has_mtk_udfps,true)
 
 PRODUCT_PACKAGES += \
-    android.hardware.biometrics.fingerprint@2.3-service.oplus
+    android.hardware.biometrics.fingerprint@2.3-service.oplus \
+    vendor.oplus.hardware.commondcs@1.0-service
 
 # Freeform Multiwindow
 PRODUCT_COPY_FILES += \

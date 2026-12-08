@@ -1,1 +1,3 @@
 add_hwservice(mtk_hal_camera, hal_camera_oplus_hwservice)
+
+allow mtk_hal_camera hal_commondcs_oplus_hwservice:hwservice_manager find;

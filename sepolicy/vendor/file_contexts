@@ -67,6 +67,9 @@
 /odm/firmware(/.*)?                                                                                     u:object_r:vendor_firmware_file:s0
 /mnt/odm_fw(/.*)?                                                                                       u:object_r:odm_fw_file:s0
 
+# CommonDcs
+/(odm|vendor|vendor/odm)/bin/hw/vendor\.oplus\.hardware\.commondcs@1\.0-service                        u:object_r:hal_commondcs_oplus_exec:s0
+
 # Performance
 /(odm|vendor/odm)/bin/hw/vendor\.oplus\.hardware\.performance@1\.0-service                              u:object_r:hal_performance_oplus_exec:s0
 
