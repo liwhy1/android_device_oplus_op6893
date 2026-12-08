@@ -1,5 +1,4 @@
 # Camera
-vendor.oplus.hardware.engcamera::IEngCamera                                   u:object_r:hal_camera_oplus_hwservice:s0
 vendor.oplus.hardware.cammidasservice::IMIDASService                          u:object_r:hal_camera_oplus_hwservice:s0
 
 # Charging

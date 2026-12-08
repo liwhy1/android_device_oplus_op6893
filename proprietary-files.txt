@@ -10,10 +10,6 @@ vendor/lib64/libaal_key.so
 vendor/lib64/libaal_mtk.so
 vendor/lib64/libaalservice.so
 
-# ADSP
-odm/lib64/libadsprpc.so;MODULE_SUFFIX=_odm;DISABLE_DEPS
-vendor/lib64/libadsprpc.so;DISABLE_DEPS
-
 # APU
 vendor/lib/libapu_mdw.so
 vendor/lib/libapu_mdw_batch.so
@@ -554,7 +550,6 @@ odm/lib64/libCamera_ov02b10mipiraw20615_Scene_Preview_4k.so|d05b51d6382766f01e6a
 odm/lib64/libCamera_ov02b10mipiraw20615_Scene_Preview_ZSD_Flash.so|84dadd9f6c86b90b31741769e7ec8bc6c8ae1098
 odm/lib64/libCamera_ov02b10mipiraw20615_Video_1080.so|8b0d58e55975d3a90b121c9ca6879fca578ead5a
 odm/lib64/libCamera_ov02b10mipiraw20615_Video_4k.so|5eb740957f0fc86c7e4bba051391590c63884a28
-odm/lib64/libmotionblur.so|5038445fc373615237cd0a91f093c58d2ee81748
 odm/lib64/libremosaic_wrapper.so|25791899fd42a9f73bdfbb4ad9454c2d494f9530
 odm/lib64/libremosaiclib.so|7df57f65a88f6e55ad0a8171c5adb753a182a75f
 odm/lib64/ov02b10_mipi_raw_20615_tuning.so|d1b529161a5f5ce8a8c36669bb96800e7f8e008e
@@ -575,8 +570,6 @@ odm/lib64/gc02m1b_mipi_mono20817_tuning.so
 odm/lib64/imx355_mipi_raw20817_tuning.so
 odm/lib64/imx615_mipi_raw20817_tuning.so
 odm/lib64/imx766_mipi_raw20817_tuning.so
-odm/lib64/libBokehPre.so
-odm/lib64/libCOppLceTonemapAPI.so;DISABLE_DEPS
 odm/lib64/libCamera_gc02m1bmipimono20817_E2EHDR_Preview.so
 odm/lib64/libCamera_gc02m1bmipimono20817_E2EHDR_Video.so
 odm/lib64/libCamera_gc02m1bmipimono20817_Face_Capture.so
@@ -771,34 +764,20 @@ odm/lib64/libCamera_imx766mipiraw20817_zHDR_Face_Capture.so
 odm/lib64/libCamera_imx766mipiraw20817_zHDR_Scene_Capture.so
 odm/lib64/libDeVIS.so
 odm/lib64/libEIS.so
-odm/lib64/libFilterWrapper.so
 odm/lib64/libOGLManager.so;DISABLE_CHECKELF
 odm/lib64/libRbsFlow.so
 odm/lib64/libRbsFlow_cap.so
-odm/lib64/libSuperTextWrapper.so
 odm/lib64/libVideoEnhance.so
-odm/lib64/libWaterMark.so
-odm/lib64/lib_rectify.so
-odm/lib64/libaiseg.so;DISABLE_DEPS
-odm/lib64/libalCFR.so;DISABLE_DEPS
-odm/lib64/libanc_np-loader.so;FIX_SONAME
-odm/lib64/libapsexif.so
-odm/lib64/libapsjpeg.so
-odm/lib64/libapspng.so
 odm/lib64/libcamera_core_hwi.so;MODULE_SUFFIX=_odm
-odm/lib64/libhyperlapse.so
 odm/lib64/liblvimfs.so
 odm/lib64/liblvimfs_wrapper.so;DISABLE_DEPS
 odm/lib64/libmindroid-app.so
 odm/lib64/libmindroid-framework.so
-odm/lib64/libml_util.so
 odm/lib64/libmpbase.so
-odm/lib64/libnp-loader.so
 odm/lib64/libocam_common.so;MODULE_SUFFIX=_odm
 odm/lib64/liboplus_platform_hwi.so;MODULE_SUFFIX=_odm
 odm/lib64/libtfavib.so
 odm/lib64/libtflite_mtk_static.so
-odm/lib64/libwatermark_photo.so
 odm/lib64/vendor.oplus.hardware.cammidasservice@1.0.so;MODULE_SUFFIX=_odm
 vendor/bin/hw/camerahalserver
 vendor/etc/init/camerahalserver.rc
@@ -835,6 +814,7 @@ vendor/lib64/mtkcam/libmtkcam_streaminfo_plugin-p1stt.so
 vendor/lib64/lib3a.ae.core.so
 vendor/lib64/lib3a.ae.so
 vendor/lib64/lib3a.ae.stat.so
+vendor/lib64/lib3a.af.assist.models.so
 vendor/lib64/lib3a.af.assist.so
 vendor/lib64/lib3a.af.assist.utils.so
 vendor/lib64/lib3a.af.so
@@ -863,8 +843,10 @@ vendor/lib64/libSonyIMX386PdafLibraryWrapper.so
 vendor/lib64/libSonyIMX519PdafLibrary.so
 vendor/lib64/libSonyIMX519PdafLibraryWrapper.so
 vendor/lib64/libaiawb_moon.so
+vendor/lib64/libaiawb_moon_model.so
 vendor/lib64/libaiawb_p1ggm.so
 vendor/lib64/libaiawb_sun.so
+vendor/lib64/libaiawb_sun_model.so
 vendor/lib64/libasn1c_core.so
 vendor/lib64/libasn1c_mapi.so
 vendor/lib64/libasn1c_mdmi.so
@@ -1087,9 +1069,6 @@ vendor/lib64/ov64b_mipi_raw_IdxMgr.so
 
 # Camera-configs
 odm/etc/camera/CameraHWConfiguration.config
-
-# CDSP
-vendor/lib64/libcdsprpc.so;DISABLE_DEPS
 
 # Charger
 odm/bin/hw/vendor.oplus.hardware.charger@1.0-service

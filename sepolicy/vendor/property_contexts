@@ -9,6 +9,7 @@ vendor.fingerprint.                                             u:object_r:vendo
 
 # Camera
 vendor.debug.cameralog.enable                                   u:object_r:vendor_oplus_prop:s0
+vendor.oplus.camera.                                            u:object_r:vendor_oplus_prop:s0
 vendor.debug.tpi.                                               u:object_r:vendor_oplus_prop:s0
 
 # Device
