@@ -49,7 +49,6 @@ lib_fixups: lib_fixups_user_type = {
         'vendor.oplus.hardware.biometrics.fingerprint@2.1',
         'vendor.oplus.hardware.commondcs@1.0',
         'android.hardware.keymaster-V3-ndk_platform',
-        'libneuron_runtime',
     ): lib_fixup_odm_suffix,
     (
         'vendor.mediatek.hardware.videotelephony@1.0',
