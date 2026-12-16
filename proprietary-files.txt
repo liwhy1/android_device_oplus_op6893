@@ -1673,7 +1673,7 @@ vendor/lib/libneuron_graph_delegate.mtk.so
 vendor/lib/libneuron_wrapper.so
 vendor/lib64/mt6893/libneuron_platform.vpu.so;SYMLINK=vendor/lib64/libneuron_platform.vpu.so
 vendor/lib64/mt6893/libneuron_runtime.5.so;SYMLINK=vendor/lib64/libneuron_runtime.5.so
-vendor/lib64/mt6893/libneuron_runtime.so;SYMLINK=vendor/lib64/ibneuron_runtime.so
+vendor/lib64/mt6893/libneuron_runtime.so;SYMLINK=vendor/lib64/libneuron_runtime.so
 vendor/lib64/APUWareApusysServer.so
 vendor/lib64/APUWareHmpServer.so
 vendor/lib64/APUWareUtilsServer.so
