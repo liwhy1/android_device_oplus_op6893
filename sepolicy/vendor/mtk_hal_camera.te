@@ -22,3 +22,5 @@ get_prop(mtk_hal_camera, vendor_oplus_prop)
 
 hal_client_domain(mtk_hal_camera, hal_mtk_mmagent)
 binder_call(mtk_hal_camera, mtk_hal_mmagent)
+
+allow mtk_hal_camera proc:file { write open getattr };
