@@ -23,6 +23,10 @@
  *   persist.vendor.als_shim.clamp          enable the rear-ALS ceiling
  *   persist.vendor.als_shim.clamp_gain     multiplier applied to the rear lux
  *   persist.vendor.als_shim.clamp_offset   lux added to the rear estimate
+ *   persist.vendor.als_shim.lift_gain      reported lux per rear lux above
+ *                                          the dead zone (0 disables)
+ *   persist.vendor.als_shim.tolerance      relative change kept from reaching
+ *                                          the framework (0.1 = 10%)
  *
  */
 
@@ -68,9 +72,17 @@ constexpr float kDefaultBrightnessMax = 10239.0f;
  * (measured 2026-12-07: 465 lux on a white image, 0 lux on a black one, same
  * backlight and same room). Gain and offset are plain line fits from
  * front-with-screen-off against rear at three light levels, and are meant to
- * be set by property on the device rather than rebuilt. */
+ * be set by property on the device rather than rebuilt.
+ *
+ * The offset is a floor, not a fit term. The rear sensor reads 0 in a dim room
+ * (measured 2026-12-12: 0 / 1.47 alternating on a white screen at backlight
+ * 78), and a ceiling of 0 put the screen on its floor next to a lit room. With
+ * gain 1.0 and offset 2.0 a rear of 0 gives a 2 lux ceiling, which passes the
+ * weak front readings of a dim room through and still caps the 465 lux the
+ * front sensor reports on a white image in the dark. 2 lux is 29 nits on the
+ * brightness curve, above the 10 nit floor, so the slider stays usable. */
 constexpr float kDefaultClampGain = 1.0f;
-constexpr float kDefaultClampOffset = 0.0f;
+constexpr float kDefaultClampOffset = 2.0f;
 
 /* Backlight is re-read at most this often; poll() is called ~10x/second. */
 constexpr int64_t kBrightnessCacheNs = 200000000LL;
@@ -84,6 +96,48 @@ constexpr int64_t kLogIntervalNs = 2000000000LL;
 constexpr float kOcclusionHighLux = 20.0f;
 constexpr float kOcclusionLowLux = 3.0f;
 constexpr int64_t kOcclusionHoldNs = 5000000000LL;
+
+/* Rear dropout window. The mn29005 reports on-change and quantises in 1.47 lux
+ * steps, and it drops to 0 for single samples in a lit room (measured
+ * 2026-12-12: 0 / 1.47 alternating on a white screen). The ceiling therefore
+ * uses the highest rear value of the last second, so one 0 sample cannot pull
+ * the screen down. */
+constexpr int64_t kRearPeakWindowNs = 1000000000LL;
+
+/* Rear-ALS lift. The ceiling can only lower a value, so it can never fix a lit
+ * room where the under-display sensor under-reads (measured 2026-12-12: front
+ * 11 lux, rear 4.43 lux in the same room; the framework then keeps the screen
+ * at 297/10239 backlight). The lift raises the reported value to
+ * lift_gain * (rear - dead), so the rear sensor sets how bright a lit room may
+ * make the screen. A dead zone of one rear step (1.47 lux) keeps a dim room and
+ * a dark-room white image (rear 0 to 1.47) from lifting at all. Off by default
+ * (lift_gain 0) so an uncalibrated tree behaves exactly like the ceiling-only
+ * shim. */
+constexpr float kDefaultLiftGain = 0.0f;
+constexpr float kLiftDeadLux = 1.5f;
+
+/* Front median filter. The under-display tcs3701 sits behind the panel, so a
+ * change of screen content moves it much faster than the room does (measured
+ * 2026-12-07: 465 lux on a white image, 0 lux on a black one, same room and
+ * same backlight). The median of the last kMedianWindow raw readings ignores a
+ * single such jump, while a real room change holds for several samples and
+ * still gets through. Five samples is about 0.8 s at the measured 6 Hz. */
+constexpr int kMedianWindow = 5;
+
+/* The wrapped HAL reports on change only, so a median over old samples could
+ * hold a real step back until another event arrives - and if the reading stops
+ * changing, that event never comes and the screen would stay wrong. A jump of
+ * more than this ratio is therefore taken as the new truth at once and
+ * restarts the window. Screen-content jumps are far larger and are handled by
+ * the clamp, not by this filter. */
+constexpr float kMedianMaxRatio = 2.0f;
+
+/* Tolerance window. The framework keeps a hysteresis of its own, but it is
+ * tuned for a sensor that sees the room; this one sees the display, so a 3%
+ * wobble would still move the screen. A change smaller than tolerance times
+ * the last value reported to the framework is therefore not forwarded. The
+ * value is never held below 1 lux, so a reading next to 0 can always move. */
+constexpr float kDefaultTolerance = 0.1f;
 
 int64_t NowNs() {
     timespec ts{};
@@ -147,6 +201,18 @@ struct Shim {
     int64_t hold_until_ns = 0;
     bool held_pending = false;
     float held_value = 0.0f;
+    /* Highest rear value inside kRearPeakWindowNs. */
+    float rear_peak = -1.0f;
+    int64_t rear_peak_ns = 0;
+
+    /* Front median filter over the raw readings, and the value most recently
+     * handed to the framework, which the tolerance window is measured
+     * against. */
+    float front_window[kMedianWindow] = {};
+    int front_count = 0;
+    int front_next = 0;
+    float reported = -1.0f;
+    float tolerance = kDefaultTolerance;
 
     /* Bound the reported value by the rear ALS. Off by default: the front
      * sensor sits under the display, so it measures the OLED rather than the
@@ -154,6 +220,9 @@ struct Shim {
     bool clamp = false;
     float clamp_gain = kDefaultClampGain;
     float clamp_offset = kDefaultClampOffset;
+    /* Slope of the rear-ALS lift, in reported lux per rear lux above
+     * kLiftDeadLux. 0 disables it. */
+    float lift_gain = kDefaultLiftGain;
 
     /* Handles whose sensor_t declares SENSOR_TYPE_LIGHT. The MTK blob reports
      * those events with a vendor-private type (0x10000 | handle, e.g. 0x1005b
@@ -185,7 +254,43 @@ struct Shim {
     void LoadConfig();
     void RefreshBrightness();
     float CurrentLeakLux();
+    float PushFront(float value);
 };
+
+/* Insert the reading into the front window and return its median. */
+float Shim::PushFront(float value) {
+    front_window[front_next] = value;
+    front_next = (front_next + 1) % kMedianWindow;
+    if (front_count < kMedianWindow) {
+        front_count++;
+    }
+
+    float sorted[kMedianWindow];
+    for (int i = 0; i < front_count; i++) {
+        sorted[i] = front_window[i];
+    }
+    for (int i = 1; i < front_count; i++) {
+        const float key = sorted[i];
+        int j = i - 1;
+        while (j >= 0 && sorted[j] > key) {
+            sorted[j + 1] = sorted[j];
+            j--;
+        }
+        sorted[j + 1] = key;
+    }
+
+    const float median = sorted[front_count / 2];
+    if (value > median * kMedianMaxRatio || value * kMedianMaxRatio < median) {
+        for (int i = 0; i < kMedianWindow; i++) {
+            front_window[i] = value;
+        }
+        front_count = kMedianWindow;
+        front_next = 0;
+        return value;
+    }
+
+    return median;
+}
 
 /* Per-open state. `wrapper` must stay first: the framework hands us back a
  * pointer to it, and the device is derived from that pointer. The real device
@@ -259,6 +364,12 @@ void Shim::LoadConfig() {
     clamp = android::base::GetBoolProperty("persist.vendor.als_shim.clamp", false);
     clamp_gain = GetFloatProperty("persist.vendor.als_shim.clamp_gain", kDefaultClampGain);
     clamp_offset = GetFloatProperty("persist.vendor.als_shim.clamp_offset", kDefaultClampOffset);
+    lift_gain = GetFloatProperty("persist.vendor.als_shim.lift_gain", kDefaultLiftGain);
+    tolerance = GetFloatProperty("persist.vendor.als_shim.tolerance", kDefaultTolerance);
+
+    if (tolerance < 0.0f || !std::isfinite(tolerance)) {
+        tolerance = kDefaultTolerance;
+    }
 
     if (gamma <= 0.0f) {
         gamma = 1.0f;
@@ -466,6 +577,13 @@ int ShimPoll(struct sensors_poll_device_t* device, sensors_event_t* data, int co
                 gShim.rear_ns = now;
                 gShim.hold_until_ns = 0;
                 gShim.held_pending = false;
+                if (gShim.rear_peak_ns == 0 ||
+                    now - gShim.rear_peak_ns > kRearPeakWindowNs) {
+                    gShim.rear_peak = value;
+                } else if (value > gShim.rear_peak) {
+                    gShim.rear_peak = value;
+                }
+                gShim.rear_peak_ns = now;
             }
             if (log && data[i].data[0] != gShim.diag_value) {
                 gShim.diag_value = data[i].data[0];
@@ -480,16 +598,51 @@ int ShimPoll(struct sensors_poll_device_t* device, sensors_event_t* data, int co
         lights++;
 
         const float raw = data[i].data[0];
-        float compensated = (raw > leak) ? raw - leak : 0.0f;
+        const float median = gShim.PushFront(raw);
+        float compensated = (median > leak) ? median - leak : 0.0f;
 
         /* The under-display sensor cannot tell a white image from daylight, so
          * cap what it reports at what the rear ALS says the room is worth.
          * Only ever lowers the value, never raises it. */
         bool clamped = false;
-        const float ceiling = gShim.clamp_gain * gShim.rear_value + gShim.clamp_offset;
-        if (gShim.clamp && gShim.rear_value >= 0.0f && compensated > ceiling) {
+        bool lifted = false;
+        float lift = 0.0f;
+        float reference = gShim.rear_value;
+        if (gShim.rear_peak > reference &&
+            now - gShim.rear_peak_ns <= kRearPeakWindowNs) {
+            reference = gShim.rear_peak;
+        }
+        const float ceiling = gShim.clamp_gain * reference + gShim.clamp_offset;
+        if (gShim.clamp && reference >= 0.0f && compensated > ceiling) {
             compensated = (ceiling > 0.0f) ? ceiling : 0.0f;
             clamped = true;
+        }
+
+        /* Rear-ALS lift: the ceiling above only lowers, so a lit room the front
+         * sensor under-reads stays dark. Lift from the uncorrected rear value,
+         * not the peak: one brief bright sample should not hold a bright screen
+         * for a second. */
+        if (gShim.clamp && gShim.lift_gain > 0.0f && gShim.rear_value > kLiftDeadLux) {
+            lift = gShim.lift_gain * (gShim.rear_value - kLiftDeadLux);
+            if (lift > compensated) {
+                compensated = lift;
+                lifted = true;
+                clamped = false;
+            }
+        }
+
+        /* Tolerance window: hold the last reported value while the new one
+         * sits inside it, so panel noise does not move the screen. */
+        bool held = false;
+        if (gShim.reported >= 0.0f && gShim.tolerance > 0.0f) {
+            const float base = (gShim.reported > 1.0f) ? gShim.reported : 1.0f;
+            if (fabsf(compensated - gShim.reported) <= gShim.tolerance * base) {
+                compensated = gShim.reported;
+                held = true;
+            }
+        }
+        if (!held) {
+            gShim.reported = compensated;
         }
 
         if (!gShim.light_seen) {
@@ -501,22 +654,28 @@ int ShimPoll(struct sensors_poll_device_t* device, sensors_event_t* data, int co
         /* Every light event is logged in diagnostic mode: the sensor is
          * on-change, so these are rare and a throttled log would hide them. */
         if (gShim.log_only) {
+            const char* marker = held      ? " [held]"
+                                 : lifted  ? " [lifted]"
+                                 : clamped ? " [clamped]"
+                                           : "";
             if (gShim.rear_value >= 0.0f) {
-                ALOGI("light: raw=%g leak=%g compensated=%g%s (backlight=%g) rear=%g@%.1fs",
-                      static_cast<double>(raw), static_cast<double>(leak),
-                      static_cast<double>(compensated), clamped ? " [clamped]" : "",
+                ALOGI("light: raw=%g median=%g leak=%g compensated=%g%s (backlight=%g) "
+                      "rear=%g@%.1fs ceiling=%g lift=%g",
+                      static_cast<double>(raw), static_cast<double>(median),
+                      static_cast<double>(leak), static_cast<double>(compensated), marker,
                       static_cast<double>(gShim.brightness),
                       static_cast<double>(gShim.rear_value),
-                      (now - gShim.rear_ns) / 1e9);
+                      (now - gShim.rear_ns) / 1e9, static_cast<double>(ceiling),
+                      static_cast<double>(lift));
             } else {
-                ALOGI("light: raw=%g leak=%g compensated=%g%s (backlight=%g)",
-                      static_cast<double>(raw), static_cast<double>(leak),
-                      static_cast<double>(compensated), clamped ? " [clamped]" : "",
+                ALOGI("light: raw=%g median=%g leak=%g compensated=%g%s (backlight=%g)",
+                      static_cast<double>(raw), static_cast<double>(median),
+                      static_cast<double>(leak), static_cast<double>(compensated), marker,
                       static_cast<double>(gShim.brightness));
             }
         }
 
-        if (clamped || leak > 0.0f) {
+        if (clamped || lifted || held || leak > 0.0f) {
             data[i].data[0] = compensated;
         }
     }

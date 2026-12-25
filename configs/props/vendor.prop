@@ -274,7 +274,7 @@ ro.hardware.sensors=als_shim
 persist.vendor.als_shim.clamp=1
 persist.vendor.als_shim.rear_als=1
 persist.vendor.als_shim.clamp_gain=1.0
-persist.vendor.als_shim.clamp_offset=0.0
+persist.vendor.als_shim.clamp_offset=2.0
 
 # Surface Flinger
 ro.surface_flinger.protected_contents=true
@@ -299,6 +299,9 @@ debug.sf.enable_transaction_tracing=false
 debug.sf.auto_latch_unsignaled=0
 debug.sf.enable_hwc_vds=0
 ro.surface_flinger.use_content_detection_for_refresh_rate=true
+ro.surface_flinger.set_idle_timer_ms=80
+ro.surface_flinger.set_touch_timer_ms=200
+ro.surface_flinger.set_display_power_timer_ms=1000
 
 # TEE
 ro.vendor.mtk_svp_on_mtee_support=1
