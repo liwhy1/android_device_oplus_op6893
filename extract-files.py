@@ -136,6 +136,8 @@ blob_fixups: blob_fixups_user_type = {
         .replace_needed('android.hardware.audio@7.0-util.so', 'android.hardware.audio@7.0-util.op6893.so'),
     'vendor/lib*/libudf.so': blob_fixup()
         .replace_needed('libunwindstack.so', 'libunwindstack_vendor.so'),
+    'vendor/lib*/libunwindstack_vendor.so': blob_fixup()
+        .add_needed('libbase_shim.so'),
 }  # fmt: skip
 
 module = ExtractUtilsModule(
