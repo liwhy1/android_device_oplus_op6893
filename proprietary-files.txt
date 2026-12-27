@@ -1131,6 +1131,7 @@ vendor/lib/libpqparamparser.so
 vendor/lib/libpqpconfig.so
 vendor/lib/libscltm.so
 vendor/lib/libudf.so
+system/lib/libunwindstack.so:vendor/lib/libunwindstack_vendor.so;FIX_SONAME
 vendor/lib64/hw/mt6893/android.hardware.graphics.allocator@4.0-impl-mediatek.so;SYMLINK=vendor/lib64/hw/android.hardware.graphics.allocator@4.0-impl-mediatek.so
 vendor/lib64/hw/mt6893/android.hardware.graphics.mapper@4.0-impl-mediatek.so;SYMLINK=vendor/lib64/hw/android.hardware.graphics.mapper@4.0-impl-mediatek.so
 vendor/lib64/hw/hwcomposer.mt6893.so
@@ -1170,6 +1171,7 @@ vendor/lib64/libpqparamparser.so
 vendor/lib64/librpc.so
 vendor/lib64/libscltm.so
 vendor/lib64/libudf.so
+system/lib64/libunwindstack.so:vendor/lib64/libunwindstack_vendor.so;FIX_SONAME
 vendor/lib64/vendor.mediatek.hardware.composer_ext@1.0.so
 
 # DMC

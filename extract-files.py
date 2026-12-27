@@ -51,6 +51,7 @@ lib_fixups: lib_fixups_user_type = {
         'android.hardware.keymaster-V3-ndk_platform',
     ): lib_fixup_odm_suffix,
     (
+        'libunwindstack',
         'vendor.mediatek.hardware.videotelephony@1.0',
         'vendor.oplus.hardware.radio-V1-ndk_platform',
     ): lib_fixup_vendor_suffix,
@@ -132,6 +133,8 @@ blob_fixups: blob_fixups_user_type = {
         .add_needed('liblog.so'),
     'vendor/lib*/hw/android.hardware.audio@7.0-impl-mediatek.so': blob_fixup()
         .replace_needed('android.hardware.audio@7.0-util.so', 'android.hardware.audio@7.0-util.op6893.so'),
+    'vendor/lib*/libudf.so': blob_fixup()
+        .replace_needed('libunwindstack.so', 'libunwindstack_vendor.so'),
 }  # fmt: skip
 
 module = ExtractUtilsModule(
